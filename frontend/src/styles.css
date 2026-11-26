@@ -57,3 +57,286 @@ button.danger { background: transparent; color: var(--error); border: 1px solid 
 .btn-small { display: inline-block; margin: 0; padding: 7px 14px; border-radius: 8px; border: 1px solid var(--green); background: transparent; color: var(--green); font-size: 0.9rem; font-weight: 600; text-decoration: none; cursor: pointer; }
 .btn-small.warn { border-color: #b7791f; color: #b7791f; }
 .btn-small.danger-outline { border-color: var(--error); color: var(--error); }
+
+/* --- Recherche et filtres des événements --- */
+
+.filters {
+  background: #ffffff;
+  padding: 20px;
+  margin: 16px 0;
+  border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(14, 42, 31, 0.08);
+}
+
+.filters h3 {
+  margin: 0 0 14px;
+  color: var(--dark);
+}
+
+.filters input,
+.filters select {
+  width: 100%;
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid #c8d8cf;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  background: #fff;
+}
+
+.filters > input {
+  margin-bottom: 12px;
+}
+
+.filter-row {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.filter-row > * {
+  flex: 1;
+}
+
+.filters .reset-button {
+  margin-top: 4px;
+  background: transparent;
+  border: 1px solid var(--green);
+  color: var(--green);
+  padding: 9px 14px;
+}
+
+.results-count {
+  margin: 12px 0;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 600px) {
+  .filter-row {
+    flex-direction: column;
+  }
+}
+
+/* Nouvelle présentation des cartes iSport */
+
+.event-card {
+  padding: 0;
+  overflow: hidden;
+  border-radius: 16px;
+  background: white;
+  border: 1px solid #e5eee8;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.07);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.event-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.12);
+}
+
+.event-card-image {
+  width: 100%;
+  height: 210px;
+  position: relative;
+  overflow: hidden;
+}
+
+.event-card-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.sport-label {
+  position: absolute;
+  bottom: 12px;
+  left: 14px;
+  background: rgba(0, 0, 0, 0.65);
+  color: white;
+  padding: 7px 14px;
+  border-radius: 20px;
+  font-weight: 600;
+}
+
+.event-card-content {
+  padding: 22px;
+}
+
+.event-card .event-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.event-card .event-head h3 {
+  margin: 0;
+  font-size: 21px;
+}
+
+.event-card .event-meta {
+  margin: 12px 0;
+  color: #52645b;
+  font-size: 15px;
+}
+
+.event-card .event-desc {
+  color: #64746b;
+  line-height: 1.6;
+}
+
+.event-card .event-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+
+@media (max-width: 600px) {
+  .event-card-image {
+    height: 170px;
+  }
+
+  .event-card-content {
+    padding: 16px;
+  }
+}
+
+/* ===== iSport Modern Event Cards ===== */
+
+.event-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 22px;
+  align-items: stretch;
+}
+
+.event-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #e5eee8;
+  border-radius: 18px;
+  box-shadow: 0 5px 18px rgba(20, 60, 40, 0.08);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.event-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 25px rgba(20, 60, 40, 0.14);
+}
+
+.event-card-image {
+  position: relative;
+  width: 100%;
+  height: 190px;
+  overflow: hidden;
+  background: #e8f0eb;
+}
+
+.event-card-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.4s ease;
+}
+
+.event-card:hover .event-card-image img {
+  transform: scale(1.05);
+}
+
+.sport-label {
+  position: absolute;
+  bottom: 13px;
+  left: 14px;
+  padding: 7px 15px;
+  border-radius: 20px;
+  background: rgba(20, 40, 30, 0.82);
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.event-card-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 20px;
+}
+
+.event-card .event-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.event-card .event-head h3 {
+  margin: 0;
+  font-size: 19px;
+  color: #183c2b;
+}
+
+.event-details {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 8px 0 14px;
+}
+
+.event-details p {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  margin: 0;
+  color: #52645b;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.event-desc {
+  color: #65766c;
+  line-height: 1.6;
+  font-size: 14px;
+}
+
+.event-card-content > .muted {
+  margin-top: auto;
+  padding-top: 12px;
+}
+
+.event-card .event-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 15px;
+}
+
+.event-card.cancelled {
+  opacity: 0.8;
+}
+
+@media (max-width: 1000px) {
+  .event-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .event-list {
+    grid-template-columns: 1fr;
+  }
+
+  .event-card-image {
+    height: 200px;
+  }
+}
+
