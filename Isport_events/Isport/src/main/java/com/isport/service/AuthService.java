@@ -8,19 +8,32 @@ import com.isport.exception.ApiException;
 import com.isport.model.User;
 import com.isport.repository.UserRepository;
 import com.isport.security.JwtService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+
 @Service
 public class AuthService {
+
+    private static final Logger log = LoggerFactory.getLogger(AuthService.class);
+    private static final long RESET_TOKEN_TTL_SECONDS = 15 * 60; // 15 minutes
+
+    private record ResetTokenEntry(String email, Instant expiresAt) {}
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
+    private final Map<String, ResetTokenEntry> resetTokens = new ConcurrentHashMap<>();
 
     public AuthService(UserRepository userRepository,
                        PasswordEncoder passwordEncoder,
@@ -73,5 +86,33 @@ public class AuthService {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "Non authentifié"));
         return UserDto.from(user);
+    }
+
+    public void forgotPassword(String email) {
+        String normalizedEmail = email.trim().toLowerCase();
+
+        userRepository.findByEmail(normalizedEmail).ifPresent(user -> {
+            String token = UUID.randomUUID().toString();
+            resetTokens.put(token, new ResetTokenEntry(
+                    user.getEmail(),
+                    Instant.now().plusSeconds(RESET_TOKEN_TTL_SECONDS)
+            ));
+            log.info("Password reset token generated for {}: {}", user.getEmail(), token);
+        });
+    }
+
+    public void resetPassword(String token, String newPassword) {
+        ResetTokenEntry entry = resetTokens.get(token);
+        if (entry == null || Instant.now().isAfter(entry.expiresAt())) {
+            resetTokens.remove(token);
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Jeton de réinitialisation invalide ou expiré");
+        }
+
+        User user = userRepository.findByEmail(entry.email())
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Utilisateur introuvable"));
+
+        user.setPassword(passwordEncoder.encode(newPassword));
+        userRepository.save(user);
+        resetTokens.remove(token);
     }
 }

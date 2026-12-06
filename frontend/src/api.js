@@ -41,4 +41,18 @@ export const api = {
   getEvent: (id) => request(`/events/${id}`),
   updateEvent: (id, payload) => request(`/events/${id}`, { method: "PUT", body: payload }),
   cancelEvent: (id) => request(`/events/${id}/cancel`, { method: "PATCH" }),
+    // Participation (US-12, US-13)
+  joinEvent: (id) => request(`/events/${id}/join`, { method: "POST" }),
+  leaveEvent: (id) => request(`/events/${id}/join`, { method: "DELETE" }),
+  getParticipants: (id) => request(`/events/${id}/participants`),
+  // Discussion (SCRUM1-17)
+  getMessages: (id) => request(`/events/${id}/messages`),
+  sendMessage: (id, contenu) => request(`/events/${id}/messages`, { method: "POST", body: { contenu } }),
+  deleteMessage: (id, messageId) => request(`/events/${id}/messages/${messageId}`, { method: "DELETE" }),
+
+  // ... gardez vos méthodes existantes (login, register, etc.)
+  forgotPassword: (payload) =>
+    request("/auth/forgot-password", { method: "POST", body: payload }),
+  resetPassword: (payload) =>
+    request("/auth/reset-password", { method: "POST", body: payload }),
 };

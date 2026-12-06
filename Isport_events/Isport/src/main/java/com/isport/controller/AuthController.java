@@ -10,6 +10,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import com.isport.dto.ForgotPasswordRequest;
+import com.isport.dto.ResetPasswordRequest;
+
 
 @RestController
 @RequestMapping("/api/auth")
@@ -44,4 +47,16 @@ public class AuthController {
     public ResponseEntity<Void> logout() {
         return ResponseEntity.noContent().build();
     }
+
+    @PostMapping("/forgot-password")
+public ResponseEntity<?> forgotPassword(@Valid @RequestBody ForgotPasswordRequest request) {
+    authService.forgotPassword(request.email());
+    return ResponseEntity.ok().build();
+}
+
+@PostMapping("/reset-password")
+public ResponseEntity<?> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
+    authService.resetPassword(request.token(), request.newPassword());
+    return ResponseEntity.ok().build();
+}
 }

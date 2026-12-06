@@ -87,7 +87,7 @@ export default function EventCard({
         <div className="event-details">
           <p>📅 <span>{formatDate(event.dateHeure)}</span></p>
           <p>📍 <span>{event.lieu}</span></p>
-          <p>👥 <span>Maximum {event.maxParticipants} participants</span></p>
+         <p>👥 <span>Participants : {event.participantsCount} / {event.maxParticipants}</span></p>
         </div>
 
         {event.description && (
@@ -101,6 +101,25 @@ export default function EventCard({
     Voir les détails
   </Link>
 </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
         <p className="muted small">
           Organisé par {event.createurLogin}

@@ -1,73 +1,111 @@
-        //page de modification
-
-
+// page de modification
 
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { api } from "../api.js";
 import { useAuth } from "../AuthContext.jsx";
 import EventForm from "../components/EventForm.jsx";
+import ConfirmModal from "../components/ConfirmModal.jsx";
 
-// US-06 : modification | US-07 : annulation (reservees a l'organisateur)
+// US-06 : modification | US-07 : annulation
 export default function EditEvent() {
   const { id } = useParams();
   const { user } = useAuth();
   const navigate = useNavigate();
+
   const [event, setEvent] = useState(null);
   const [error, setError] = useState("");
+  const [showCancelModal, setShowCancelModal] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
 
   useEffect(() => {
-    api.getEvent(id).then(setEvent).catch((e) => setError(e.message));
+    api
+      .getEvent(id)
+      .then(setEvent)
+      .catch((e) => setError(e.message));
   }, [id]);
 
   async function handleSubmit(payload) {
-    await api.updateEvent(id, payload);
-    navigate("/dashboard", { state: { eventUpdated: true } });
-  }
-
-  async function handleCancel() {
-    if (!window.confirm("Annuler cet événement ? Cette action est définitive.")) return;
     try {
-      await api.cancelEvent(id);
-      navigate("/dashboard", { state: { eventCancelled: true } });
+      await api.updateEvent(id, payload);
+      navigate("/dashboard", { state: { eventUpdated: true } });
     } catch (e) {
       setError(e.message);
     }
   }
 
-  let body;
-  if (error && !event) body = <div className="alert error">{error}</div>;
-  else if (!event) body = <p className="muted">Chargement...</p>;
-  else if (event.createurId !== user.id) body = <div className="alert error">Seul l'organisateur peut modifier cet événement.</div>;
-  else if (event.statut === "ANNULE") body = <div className="alert error">Cet événement est annulé.</div>;
-  else {
-    const [date, heure] = event.dateHeure.split("T");
-    body = (
-      <>
-        {error && <div className="alert error">{error}</div>}
-        <EventForm
-          initial={{
-            titre: event.titre, sport: event.sport, description: event.description || "",
-            date, heure: heure.slice(0, 5), lieu: event.lieu, maxParticipants: event.maxParticipants,
-          }}
-          submitLabel="Enregistrer les modifications"
-          onSubmit={handleSubmit}
-        />
-        <button className="danger" onClick={handleCancel}>Annuler l'événement</button>
-      </>
-    );
+  function handleCancel() {
+    setShowCancelModal(true);
+  }
+
+  async function handleConfirmCancel() {
+    try {
+      setCancelling(true);
+      await api.cancelEvent(id);
+      setShowCancelModal(false);
+      navigate("/dashboard", { state: { eventCancelled: true } });
+    } catch (e) {
+      setError(e.message);
+      setShowCancelModal(false);
+    } finally {
+      setCancelling(false);
+    }
   }
 
   return (
-    <div className="dashboard">
+    <div className="page">
       <header className="topbar">
-        <span className="logo small">iSport</span>
-        <Link to="/dashboard">← Retour</Link>
+          <Link
+            to="/dashboard"
+            className="logo small"
+            style={{ textDecoration: "none", cursor: "pointer" }}
+          >
+            iSport
+          </Link>        
+          <div className="topbar-right">
+          <span className="muted">{user?.login}</span>
+          <Link to="/dashboard" className="btn-link">
+            Retour au tableau de bord
+          </Link>
+        </div>
       </header>
+
       <main className="content">
         <h2>Modifier l'événement</h2>
-        {body}
+
+        {error && <div className="alert error">{error}</div>}
+
+        {event ? (
+          <>
+            <EventForm
+              initialValues={event}
+              submitLabel="Enregistrer les modifications"
+              onSubmit={handleSubmit}
+            />
+
+            <button
+              type="button"
+              className="danger"
+              onClick={handleCancel}
+            >
+              Annuler l'événement
+            </button>
+          </>
+        ) : (
+          <p className="muted">Chargement...</p>
+        )}
       </main>
+
+      <ConfirmModal
+        isOpen={showCancelModal}
+        title="Annuler l'événement"
+        message="Annuler cet événement ? Cette action est définitive."
+        confirmLabel="Confirmer l'annulation"
+        cancelLabel="Retour"
+        loading={cancelling}
+        onConfirm={handleConfirmCancel}
+        onCancel={() => !cancelling && setShowCancelModal(false)}
+      />
     </div>
   );
 }
