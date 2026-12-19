@@ -1,9 +1,10 @@
-        //les routes /api/events
+//les routes /api/events
 
 package com.isport.controller;
 
 import com.isport.dto.EventDto;
 import com.isport.dto.EventRequest;
+import com.isport.dto.ParticipantDto;
 import com.isport.service.EventService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -31,8 +32,8 @@ public class EventController {
 
     // Evenements a venir (tableau de bord)
     @GetMapping
-    public List<EventDto> upcoming() {
-        return eventService.listUpcoming();
+    public List<EventDto> upcoming(Authentication auth) {
+        return eventService.listUpcoming(auth.getName());
     }
 
     // Evenements de l'utilisateur connecte
@@ -42,8 +43,8 @@ public class EventController {
     }
 
     @GetMapping("/{id}")
-    public EventDto get(@PathVariable Long id) {
-        return eventService.get(id);
+    public EventDto get(@PathVariable Long id, Authentication auth) {
+        return eventService.get(id, auth.getName());
     }
 
     // US-06
@@ -63,5 +64,23 @@ public class EventController {
     public ResponseEntity<Void> delete(@PathVariable Long id, Authentication auth) {
         eventService.delete(id, auth.getName());
         return ResponseEntity.noContent().build();
+    }
+
+    // US-12 : rejoindre
+    @PostMapping("/{id}/join")
+    public EventDto join(@PathVariable Long id, Authentication auth) {
+        return eventService.join(id, auth.getName());
+    }
+
+    // US-13 : quitter
+    @DeleteMapping("/{id}/join")
+    public EventDto leave(@PathVariable Long id, Authentication auth) {
+        return eventService.leave(id, auth.getName());
+    }
+
+    // Joueurs inscrits
+    @GetMapping("/{id}/participants")
+    public List<ParticipantDto> participants(@PathVariable Long id) {
+        return eventService.participants(id);
     }
 }

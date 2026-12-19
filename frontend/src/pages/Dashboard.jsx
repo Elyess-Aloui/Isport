@@ -1,9 +1,9 @@
-
 import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { api } from "../api.js";
 import { useAuth } from "../AuthContext.jsx";
 import EventCard from "../components/EventCard.jsx";
+import ConfirmModal from "../components/ConfirmModal.jsx";
 
 export default function Dashboard() {
   const { user, logout } = useAuth();
@@ -23,17 +23,21 @@ export default function Dashboard() {
   const [date, setDate] = useState("");
   const [statut, setStatut] = useState("");
 
+  // État de la boîte de confirmation personnalisée (type: "cancel" | "delete", event)
+  const [confirmAction, setConfirmAction] = useState(null);
+  const [confirmLoading, setConfirmLoading] = useState(false);
+
   const load = useCallback(async () => {
     try {
       const [m, u] = await Promise.all([
-  api.myEvents(),
-  api.listEvents()
-]);
+        api.myEvents(),
+        api.listEvents()
+      ]);
 
-console.log("Tous les événements API :", u);
+      console.log("Tous les événements API :", u);
 
-setMine(m);
-setUpcoming(u);
+      setMine(m);
+      setUpcoming(u);
       setError("");
     } catch (e) {
       setError(e.message);
@@ -54,27 +58,37 @@ setUpcoming(u);
     else if (s.eventCancelled) setNotice("Événement annulé.");
   }, [location.state]);
 
-  async function handleCancel(event) {
-    if (!window.confirm(`Annuler « ${event.titre} » ?`)) return;
-
-    try {
-      await api.cancelEvent(event.id);
-      setNotice("Événement annulé.");
-      load();
-    } catch (e) {
-      setError(e.message);
-    }
+  // Ouvre la modale pour annuler un événement
+  function handleCancel(event) {
+    setConfirmAction({ type: "cancel", event });
   }
 
-  async function handleDelete(event) {
-    if (!window.confirm(`Supprimer définitivement « ${event.titre} » ?`)) return;
+  // Ouvre la modale pour supprimer un événement
+  function handleDelete(event) {
+    setConfirmAction({ type: "delete", event });
+  }
 
+  // Exécute l'action choisie après clic sur le bouton de confirmation de la modale
+  async function executeConfirmedAction() {
+    if (!confirmAction) return;
+
+    const { type, event } = confirmAction;
     try {
-      await api.deleteEvent(event.id);
-      setNotice("Événement supprimé.");
+      setConfirmLoading(true);
+      if (type === "cancel") {
+        await api.cancelEvent(event.id);
+        setNotice("Événement annulé.");
+      } else if (type === "delete") {
+        await api.deleteEvent(event.id);
+        setNotice("Événement supprimé.");
+      }
+      setConfirmAction(null);
       load();
     } catch (e) {
       setError(e.message);
+      setConfirmAction(null);
+    } finally {
+      setConfirmLoading(false);
     }
   }
 
@@ -106,7 +120,8 @@ setUpcoming(u);
 
     return matchSearch && matchSport && matchLieu && matchDate && matchStatut;
   });
-console.log("Événements reçus :", upcoming);
+
+  console.log("Événements reçus :", upcoming);
   const sports = [...new Set(upcoming.map((e) => e.sport).filter(Boolean))];
 
   function resetFilters() {
@@ -117,11 +132,18 @@ console.log("Événements reçus :", upcoming);
     setStatut("");
   }
 
+  const isDelete = confirmAction?.type === "delete";
+
   return (
     <div className="dashboard">
       <header className="topbar">
-        <span className="logo small">iSport</span>
-
+      <Link
+        to="/dashboard"
+        className="logo small"
+        style={{ textDecoration: "none", cursor: "pointer" }}
+      >
+        iSport
+      </Link>
         <div className="topbar-right">
           <span className="muted">{user.login}</span>
           <button className="secondary" onClick={handleLogout}>
@@ -209,8 +231,8 @@ console.log("Événements reçus :", upcoming);
           </div>
 
           <button type="button" className="reset-button" onClick={resetFilters}>
-  Réinitialiser les filtres
-</button>
+            Réinitialiser les filtres
+          </button>
         </div>
 
         <p className="muted results-count">
@@ -235,6 +257,23 @@ console.log("Événements reçus :", upcoming);
           </div>
         )}
       </main>
+
+      <ConfirmModal
+        isOpen={Boolean(confirmAction)}
+        title={isDelete ? "Supprimer l'événement" : "Annuler l'événement"}
+        message={
+          confirmAction
+            ? isDelete
+              ? `Supprimer définitivement « ${confirmAction.event.titre} » ?`
+              : `Annuler « ${confirmAction.event.titre} » ?`
+            : ""
+        }
+        confirmLabel={isDelete ? "Supprimer" : "Annuler l'événement"}
+        cancelLabel="Retour"
+        loading={confirmLoading}
+        onConfirm={executeConfirmedAction}
+        onCancel={() => !confirmLoading && setConfirmAction(null)}
+      />
     </div>
   );
 }

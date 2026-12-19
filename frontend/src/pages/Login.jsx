@@ -48,6 +48,10 @@ export default function Login() {
         <label>Mot de passe</label>
         <input name="password" type="password" value={form.password} onChange={handleChange} autoComplete="current-password" />
 
+        <div className="forgot-link">
+          <Link to="/reset-password">Mot de passe oublié ?</Link>
+        </div>
+
         <button type="submit" disabled={submitting}>
           {submitting ? "Connexion..." : "Se connecter"}
         </button>

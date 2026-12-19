@@ -16,8 +16,14 @@ export default function CreateEvent() {
   return (
     <div className="dashboard">
       <header className="topbar">
-        <span className="logo small">iSport</span>
-        <Link to="/dashboard">← Retour</Link>
+      <Link
+        to="/dashboard"
+        className="logo small"
+        style={{ textDecoration: "none", cursor: "pointer" }}
+      >
+        iSport
+      </Link>        
+      <Link to="/dashboard">← Retour</Link>
       </header>
       <main className="content">
         <h2>Créer un événement</h2>
