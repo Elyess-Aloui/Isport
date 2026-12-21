@@ -1,8 +1,7 @@
-﻿Isport/
-Isport-propre/
-isport_mobile/
-node_modules/
-target/
+﻿target/
 .idea/
 .vscode/
+*.iml
+node_modules/
 .env
+application-local.properties

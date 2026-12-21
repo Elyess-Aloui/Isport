@@ -28,6 +28,9 @@ public class User {
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
+    @Column(length = 100)
+    private String photo;
+
     public Long getId() { return id; }
     public String getLogin() { return login; }
     public void setLogin(String login) { this.login = login; }
@@ -38,4 +41,6 @@ public class User {
     public Role getRole() { return role; }
     public void setRole(Role role) { this.role = role; }
     public LocalDateTime getCreatedAt() { return createdAt; }
+    public String getPhoto() { return photo; }
+    public void setPhoto(String photo) { this.photo = photo; }
 }

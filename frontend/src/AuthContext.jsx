@@ -1,4 +1,3 @@
-
 import { createContext, useContext, useEffect, useState } from "react";
 import { api, clearToken, getToken, setToken } from "./api.js";
 
@@ -39,8 +38,14 @@ export function AuthProvider({ children }) {
     setUser(null);
   }
 
+  // Apres modification du profil : nouveau jeton + utilisateur a jour
+  function updateSession(data) {
+    setToken(data.token);
+    setUser(data.user);
+  }
+
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, logout, updateSession }}>
       {children}
     </AuthContext.Provider>
   );

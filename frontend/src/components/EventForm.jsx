@@ -1,6 +1,18 @@
           //formulaire de création et modification
 import { useState } from "react";
-
+// Limites de joueurs par sport
+const SPORT_LIMITS = {
+  football: { min: 2, max: 11 },
+  basket: { min: 2, max: 10 },
+  basketball: { min: 2, max: 10 },
+  tennis: { min: 2, max: 4 },
+  volley: { min: 2, max: 12 },
+  volleyball: { min: 2, max: 12 },
+  handball: { min: 2, max: 14 },
+  padel: { min: 2, max: 4 },
+};
+const getLimits = (sport) =>
+  SPORT_LIMITS[(sport || "").trim().toLowerCase()] || { min: 2, max: 100 };
 // Formulaire partage par la creation (US-05) et la modification (US-06)
 export default function EventForm({ initial, submitLabel, onSubmit }) {
   const [form, setForm] = useState(
@@ -19,8 +31,10 @@ export default function EventForm({ initial, submitLabel, onSubmit }) {
     if (!form.lieu.trim()) e.lieu = "Le lieu est obligatoire";
     if (!form.date || !form.heure) e.dateHeure = "La date et l'heure sont obligatoires";
     else if (new Date(`${form.date}T${form.heure}`) <= new Date()) e.dateHeure = "La date doit être dans le futur";
-    const max = Number(form.maxParticipants);
-    if (!Number.isInteger(max) || max < 2) e.maxParticipants = "Il faut au moins 2 participants";
+      const max = Number(form.maxParticipants);
+    const limits = getLimits(form.sport);
+    if (!Number.isInteger(max) || max < limits.min || max > limits.max)
+      e.maxParticipants = `Pour ${form.sport || "ce sport"}, le nombre de joueurs doit être entre ${limits.min} et ${limits.max}`;
     return e;
   }
 
@@ -84,7 +98,15 @@ export default function EventForm({ initial, submitLabel, onSubmit }) {
       {field("lieu")}
 
       <label>Nombre maximum de participants</label>
-      <input name="maxParticipants" type="number" min="2" max="100" value={form.maxParticipants} onChange={handleChange} />
+            <input
+        name="maxParticipants"
+        type="number"
+        min={getLimits(form.sport).min}
+        max={getLimits(form.sport).max}
+        value={form.maxParticipants}
+        onChange={handleChange}
+      />
+      <small>Limite pour {form.sport || "ce sport"} : {getLimits(form.sport).min} à {getLimits(form.sport).max} joueurs</small>
       {field("maxParticipants")}
 
       <button type="submit" disabled={submitting}>

@@ -28,6 +28,16 @@ async function request(path, { method = "GET", body } = {}) {
   return data;
 }
 
+async function upload(path, formData) {
+  const headers = {};
+  const token = getToken();
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const res = await fetch(`/api${path}`, { method: "POST", headers, body: formData });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.message || "Une erreur est survenue");
+  return data;
+}
+
 export const api = {
   register: (payload) => request("/auth/register", { method: "POST", body: payload }),
   login: (payload) => request("/auth/login", { method: "POST", body: payload }),
@@ -41,7 +51,7 @@ export const api = {
   getEvent: (id) => request(`/events/${id}`),
   updateEvent: (id, payload) => request(`/events/${id}`, { method: "PUT", body: payload }),
   cancelEvent: (id) => request(`/events/${id}/cancel`, { method: "PATCH" }),
-    // Participation (US-12, US-13)
+  // Participation (US-12, US-13)
   joinEvent: (id) => request(`/events/${id}/join`, { method: "POST" }),
   leaveEvent: (id) => request(`/events/${id}/join`, { method: "DELETE" }),
   getParticipants: (id) => request(`/events/${id}/participants`),
@@ -50,9 +60,26 @@ export const api = {
   sendMessage: (id, contenu) => request(`/events/${id}/messages`, { method: "POST", body: { contenu } }),
   deleteMessage: (id, messageId) => request(`/events/${id}/messages/${messageId}`, { method: "DELETE" }),
 
-  // ... gardez vos méthodes existantes (login, register, etc.)
   forgotPassword: (payload) =>
     request("/auth/forgot-password", { method: "POST", body: payload }),
   resetPassword: (payload) =>
     request("/auth/reset-password", { method: "POST", body: payload }),
+
+  // Profil (US-18 a US-22)
+  getProfile: () => request("/profile"),
+  updateProfile: (payload) => request("/profile", { method: "PUT", body: payload }),
+  changePassword: (payload) => request("/profile/password", { method: "PUT", body: payload }),
+  getProfileStats: () => request("/profile/stats"),
+  getProfileHistory: () => request("/profile/history"),
+  uploadPhoto: (file) => {
+    const formData = new FormData();
+    formData.append("file", file);
+    return upload("/profile/photo", formData);
+  },
+  removePhoto: () => request("/profile/photo", { method: "DELETE" }),
+    // Notifications (US-16, US-17)
+  getNotifications: () => request("/notifications"),
+  getUnreadCount: () => request("/notifications/unread-count"),
+  markNotificationRead: (id) => request(`/notifications/${id}/read`, { method: "PATCH" }),
+  markAllNotificationsRead: () => request("/notifications/read-all", { method: "PATCH" }),
 };

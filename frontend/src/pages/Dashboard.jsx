@@ -4,7 +4,8 @@ import { api } from "../api.js";
 import { useAuth } from "../AuthContext.jsx";
 import EventCard from "../components/EventCard.jsx";
 import ConfirmModal from "../components/ConfirmModal.jsx";
-
+import UserPill from "../components/UserPill.jsx";
+import NotificationBell from "../components/NotificationBell.jsx";
 export default function Dashboard() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
@@ -145,7 +146,8 @@ export default function Dashboard() {
         iSport
       </Link>
         <div className="topbar-right">
-          <span className="muted">{user.login}</span>
+          <NotificationBell />
+         <UserPill login={user.login} />
           <button className="secondary" onClick={handleLogout}>
             Se déconnecter
           </button>

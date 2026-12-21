@@ -103,6 +103,14 @@ export default function EventDetails() {
         <p>🏅 Sport : {event.sport}</p>
         <p>📅 Date : {formatDate(event.dateHeure)}</p>
         <p>📍 Lieu : {event.lieu}</p>
+        <iframe
+          title="Carte du lieu"
+          width="100%"
+          height="260"
+          style={{ border: 0, borderRadius: 12, marginTop: 8 }}
+          loading="lazy"
+          src={`https://maps.google.com/maps?q=${encodeURIComponent(event.lieu)}&output=embed`}
+        />
         <p>👤 Organisateur : {event.createurLogin}</p>
 
         <h3>Description</h3>

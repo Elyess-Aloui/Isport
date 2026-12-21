@@ -8,6 +8,7 @@ import com.isport.dto.ParticipantDto;
 import com.isport.exception.ApiException;
 import com.isport.model.Event;
 import com.isport.model.EventStatus;
+import com.isport.model.NotificationType;
 import com.isport.model.Participation;
 import com.isport.model.User;
 import com.isport.repository.EventRepository;
@@ -20,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class EventService {
@@ -28,15 +30,18 @@ public class EventService {
     private final UserRepository userRepository;
     private final ParticipationRepository participationRepository;
     private final MessageRepository messageRepository;
+    private final NotificationService notificationService;
 
     public EventService(EventRepository eventRepository,
                         UserRepository userRepository,
                         ParticipationRepository participationRepository,
-                        MessageRepository messageRepository) {
+                        MessageRepository messageRepository,
+                        NotificationService notificationService) {
         this.eventRepository = eventRepository;
         this.userRepository = userRepository;
         this.participationRepository = participationRepository;
         this.messageRepository = messageRepository;
+        this.notificationService = notificationService;
     }
 
     // US-05 : tout joueur connecte peut creer un evenement et en devient l'organisateur
@@ -46,7 +51,11 @@ public class EventService {
         Event event = new Event();
         event.setCreateur(user);
         apply(event, req);
-        return toDto(eventRepository.save(event), email);
+        Event saved = eventRepository.save(event);
+        // L'organisateur est aussi un joueur : il est inscrit automatiquement
+        participationRepository.save(new Participation(saved, user));
+        refreshStatut(saved, 1);
+        return toDto(saved, email);
     }
 
     // Liste des evenements a venir (non annules)
@@ -87,6 +96,9 @@ public class EventService {
         }
         apply(event, req);
         refreshStatut(event, inscrits);
+        // US-16 : on prévient les inscrits que l'événement a changé
+        notificationService.notifyMembers(event, email, NotificationType.EVENEMENT_MODIFIE,
+                "L'événement « " + event.getTitre() + " » a été modifié");
         return toDto(event, email);
     }
 
@@ -99,7 +111,9 @@ public class EventService {
             throw new ApiException(HttpStatus.CONFLICT, "Cet événement est déjà annulé");
         }
         event.setStatut(EventStatus.ANNULE);
-        // Les notifications aux participants (US-16) pourront etre declenchees ici.
+        // US-16 : on prévient les inscrits que l'événement est annulé
+        notificationService.notifyMembers(event, email, NotificationType.EVENEMENT_ANNULE,
+                "L'événement « " + event.getTitre() + " » a été annulé");
         return toDto(event, email);
     }
 
@@ -108,7 +122,8 @@ public class EventService {
     public void delete(Long id, String email) {
         Event event = find(id);
         checkOwner(event, email);
-        messageRepository.deleteByEventId(id);       // supprime d'abord les messages de la discussion
+        notificationService.deleteByEvent(id);       // supprime d'abord les notifications
+        messageRepository.deleteByEventId(id);       // puis les messages de la discussion
         participationRepository.deleteByEventId(id); // puis les inscriptions
         eventRepository.delete(event);
     }
@@ -203,7 +218,27 @@ public class EventService {
         return EventDto.from(event, inscrits, joined);
     }
 
+    private static final Map<String, int[]> SPORT_LIMITS = Map.of(
+            "football", new int[]{2, 11},
+            "basket", new int[]{2, 10},
+            "basketball", new int[]{2, 10},
+            "tennis", new int[]{2, 4},
+            "volley", new int[]{2, 12},
+            "volleyball", new int[]{2, 12},
+            "handball", new int[]{2, 14},
+            "padel", new int[]{2, 4}
+    );
+
+    private void validateLimits(String sport, int max) {
+        int[] lim = SPORT_LIMITS.getOrDefault(sport.trim().toLowerCase(), new int[]{2, 100});
+        if (max < lim[0] || max > lim[1]) {
+            throw new ApiException(HttpStatus.BAD_REQUEST,
+                    "Pour " + sport.trim() + ", le nombre de joueurs doit être entre " + lim[0] + " et " + lim[1]);
+        }
+    }
+
     private void apply(Event e, EventRequest r) {
+        validateLimits(r.sport(), r.maxParticipants());
         e.setTitre(r.titre().trim());
         e.setSport(r.sport().trim());
         e.setDescription(r.description() == null ? null : r.description().trim());
