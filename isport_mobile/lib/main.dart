@@ -4,7 +4,6 @@ import 'app/theme.dart';
 import 'core/state/auth_controller.dart';
 import 'screens/auth/login_screen.dart';
 import 'screens/auth/register_screen.dart';
-import 'screens/auth/reset_password_screen.dart';
 import 'screens/dashboard/dashboard_screen.dart';
 import 'screens/events/create_event_screen.dart';
 import 'screens/events/edit_event_screen.dart';
@@ -59,11 +58,6 @@ class _IsportMobileAppState extends State<IsportMobileApp> {
         return MaterialPageRoute(
           settings: settings,
           builder: (_) => const RegisterScreen(),
-        );
-      case AppRoutes.resetPassword:
-        return MaterialPageRoute(
-          settings: settings,
-          builder: (_) => const ResetPasswordScreen(),
         );
       case AppRoutes.dashboard:
         return MaterialPageRoute(

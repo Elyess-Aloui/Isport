@@ -45,9 +45,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/avatars/**").permitAll()
                         .requestMatchers(
                                 "/api/auth/register",
-                                "/api/auth/login",
-                                "/api/auth/forgot-password",
-                                "/api/auth/reset-password"
+                                "/api/auth/login"
                         ).permitAll()
                         .anyRequest().authenticated())        
                 .exceptionHandling(e -> e.authenticationEntryPoint((req, res, ex) -> {

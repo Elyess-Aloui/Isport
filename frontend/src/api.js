@@ -60,11 +60,6 @@ export const api = {
   sendMessage: (id, contenu) => request(`/events/${id}/messages`, { method: "POST", body: { contenu } }),
   deleteMessage: (id, messageId) => request(`/events/${id}/messages/${messageId}`, { method: "DELETE" }),
 
-  forgotPassword: (payload) =>
-    request("/auth/forgot-password", { method: "POST", body: payload }),
-  resetPassword: (payload) =>
-    request("/auth/reset-password", { method: "POST", body: payload }),
-
   // Profil (US-18 a US-22)
   getProfile: () => request("/profile"),
   updateProfile: (payload) => request("/profile", { method: "PUT", body: payload }),

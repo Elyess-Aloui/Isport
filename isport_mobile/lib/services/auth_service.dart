@@ -42,18 +42,4 @@ class AuthService {
   Future<void> logout() async {
     await _client.post('/auth/logout');
   }
-
-  Future<void> forgotPassword(String email) async {
-    await _client.post('/auth/forgot-password', {'email': email.trim()});
-  }
-
-  Future<void> resetPassword({
-    required String token,
-    required String newPassword,
-  }) async {
-    await _client.post('/auth/reset-password', {
-      'token': token.trim(),
-      'newPassword': newPassword,
-    });
-  }
 }

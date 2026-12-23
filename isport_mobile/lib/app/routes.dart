@@ -5,7 +5,6 @@ class AppRoutes {
   static const String landing = '/';
   static const String login = '/login';
   static const String register = '/register';
-  static const String resetPassword = '/reset-password';
   static const String dashboard = '/dashboard';
   static const String createEvent = '/events/new';
   static const String editEvent = '/events/edit';

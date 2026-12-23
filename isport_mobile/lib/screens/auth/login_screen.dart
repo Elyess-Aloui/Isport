@@ -123,15 +123,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       obscureText: true,
                       onSubmitted: (_) => _submit(),
                     ),
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: TextButton(
-                        onPressed: () => Navigator.of(context)
-                            .pushNamed(AppRoutes.resetPassword),
-                        child: const Text('Mot de passe oublié ?'),
-                      ),
-                    ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 18),
                     ElevatedButton(
                       onPressed: _submitting ? null : _submit,
                       child: Text(
